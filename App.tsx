@@ -1,28 +1,31 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
+// Screens
+import MenuScreen from './src/screens/MenuScreen';
+import MathExerciseScreen from './src/screens/MathExerciseScreen';
+import AlgebraScreen from './src/screens/AlgebraScreen';
+import GeometryScreen from './src/screens/GeometryScreen';
+import TrigonometryScreen from './src/screens/TrigonometryScreen';
+import CalculusScreen from './src/screens/CalculusScreen';
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+// Types
+import { RootStackParamList } from './src/types';
 
+const Stack = createStackNavigator<RootStackParamList>();
+
+export default function App() {
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <NewAppScreen templateFileName="App.tsx" />
-    </View>
+    <NavigationContainer>
+      <Stack.Navigator initialRouteName="Menu">
+        <Stack.Screen name="Menu" component={MenuScreen} />
+        <Stack.Screen name="Aritmética" component={MathExerciseScreen} />
+        <Stack.Screen name="Álgebra" component={AlgebraScreen} />
+        <Stack.Screen name="Geometría" component={GeometryScreen} />
+        <Stack.Screen name="Trigonometría" component={TrigonometryScreen} />
+        <Stack.Screen name="Cálculo" component={CalculusScreen} />
+      </Stack.Navigator>
+    </NavigationContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
-
-export default App;

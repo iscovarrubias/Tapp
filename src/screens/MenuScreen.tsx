@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, Button, ScrollView } from 'react-native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParamList } from '../types';
 
@@ -9,37 +9,62 @@ type Props = {
   navigation: MenuScreenNavigationProp;
 };
 
+const ramas = [
+  { key: 'Aritmética', label: '🔢 Aritmética' },
+  { key: 'Álgebra', label: '🔤 Álgebra' },
+  { key: 'Geometría', label: '📐 Geometría' },
+  { key: 'Trigonometría', label: '📏 Trigonometría' },
+  { key: 'Cálculo', label: '∫ Cálculo' },
+];
+
 export default function MenuScreen({ navigation }: Props) {
+  const [seleccionadas, setSeleccionadas] = useState<string[]>([]);
+
+  const toggleRama = (rama: string) => {
+    if (seleccionadas.includes(rama)) {
+      setSeleccionadas(seleccionadas.filter((r) => r !== rama));
+    } else {
+      setSeleccionadas([...seleccionadas, rama]);
+    }
+  };
+
+const empezarJuego = () => {
+  if (seleccionadas.length === 0) return;
+  navigation.navigate('Difficulty', { ramas: seleccionadas });
+};
+
+
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Elige una rama</Text>
+      <Text style={styles.title}>Elige una o varias ramas</Text>
 
-      <TouchableOpacity style={styles.button} onPress={() => navigation.navigate('Aritmética')}>
-        <Text style={styles.buttonText}>🔢 Aritmética</Text>
-      </TouchableOpacity>
+      <ScrollView style={{ width: '100%' }} contentContainerStyle={{ alignItems: 'center' }}>
+        {ramas.map((rama) => (
+          <TouchableOpacity
+            key={rama.key}
+            style={[
+              styles.button,
+              seleccionadas.includes(rama.key) && styles.buttonSelected,
+            ]}
+            onPress={() => toggleRama(rama.key)}
+          >
+            <Text style={styles.buttonText}>{rama.label}</Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
 
-      <TouchableOpacity style={styles.button} onPress={() => navigation.navigate('Álgebra')}>
-        <Text style={styles.buttonText}>🔤 Álgebra</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity style={styles.button} onPress={() => navigation.navigate('Geometría')}>
-        <Text style={styles.buttonText}>📐 Geometría</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity style={styles.button} onPress={() => navigation.navigate('Trigonometría')}>
-        <Text style={styles.buttonText}>📏 Trigonometría</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity style={styles.button} onPress={() => navigation.navigate('Cálculo')}>
-        <Text style={styles.buttonText}>∫ Cálculo</Text>
-      </TouchableOpacity>
+      <Button
+        title={seleccionadas.length > 1 ? "🎲 Jugar en Modo Mixto" : "▶ Jugar"}
+        onPress={empezarJuego}
+        disabled={seleccionadas.length === 0}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
-  title: { fontSize: 28, fontWeight: 'bold', marginBottom: 30 },
+  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 20 },
   button: {
     backgroundColor: '#4e73df',
     paddingVertical: 15,
@@ -49,5 +74,8 @@ const styles = StyleSheet.create({
     width: '80%',
     alignItems: 'center',
   },
-  buttonText: { color: 'white', fontSize: 20, fontWeight: '600' },
+  buttonSelected: {
+    backgroundColor: '#2ecc71', 
+  },
+  buttonText: { color: 'white', fontSize: 18, fontWeight: '600' },
 });

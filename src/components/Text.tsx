@@ -1,6 +1,9 @@
 import React from 'react';
-import { Text as NativeText, type TextProps } from 'react-native';
+import { StyleSheet, Text as NativeText, type TextProps } from 'react-native';
 import { tr } from '../i18n';
+import { useAppTheme } from '../stats/StatsContext';
+import { colors } from '../styles/theme';
+import { darkText } from '../styles/themes';
 
 const translate = (node: React.ReactNode): React.ReactNode =>
   typeof node === 'string' ? tr(node) : node;
@@ -9,11 +12,37 @@ const translate = (node: React.ReactNode): React.ReactNode =>
  * Igual que <Text> de React Native, pero traduce automáticamente el texto
  * (y su etiqueta de accesibilidad) al idioma del dispositivo.
  */
+type Props = TextProps & {
+  /**
+   * El texto está sobre una superficie clara fija (tecla blanca, campo de
+   * respuesta, opción lavanda): en modo oscuro conserva su color.
+   */
+  onLight?: boolean;
+};
+
+/** En modo oscuro, los azules del texto pasan a tonos claros. */
+const DARK_SWAP: Record<string, string> = {
+  [colors.navy]: darkText.text,
+  [colors.navyMuted]: darkText.muted,
+  [colors.wine]: darkText.wine,
+};
+
 export default function Text({
   children,
   accessibilityLabel,
+  onLight = false,
+  style,
   ...props
-}: TextProps) {
+}: Props) {
+  const theme = useAppTheme();
+  let finalStyle = style;
+  if (theme.dark && !onLight) {
+    const color = StyleSheet.flatten(style)?.color;
+    const swap = typeof color === 'string' ? DARK_SWAP[color] : undefined;
+    if (swap) {
+      finalStyle = [style, { color: swap }];
+    }
+  }
   let content: React.ReactNode;
   if (
     Array.isArray(children) &&
@@ -35,6 +64,7 @@ export default function Text({
   return (
     <NativeText
       {...props}
+      style={finalStyle}
       accessibilityLabel={
         accessibilityLabel ? tr(accessibilityLabel) : accessibilityLabel
       }

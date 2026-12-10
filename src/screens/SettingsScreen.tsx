@@ -85,6 +85,12 @@ export default function SettingsScreen({ navigation }: Props) {
               value={wallet.vibration}
               onChange={on => setSetting('vibration', on)}
             />
+            <Toggle
+              label="Modo oscuro"
+              hint="Tarjetas oscuras, ideal para jugar de noche"
+              value={wallet.darkMode}
+              onChange={on => setSetting('darkMode', on)}
+            />
           </View>
 
           <View style={styles.group}>

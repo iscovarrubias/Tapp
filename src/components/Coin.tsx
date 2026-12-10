@@ -1,25 +1,29 @@
 import React from 'react';
-import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import {
+  Image,
+  ImageStyle,
+  StyleProp,
+  StyleSheet,
+  View,
+} from 'react-native';
 import Text from './Text';
 import { tr } from '../i18n';
-import { colors, fonts, rankColors, scale } from '../styles/theme';
+import { colors, fonts, scale } from '../styles/theme';
 
-type Props = { size?: number; style?: StyleProp<ViewStyle> };
+type Props = { size?: number; style?: StyleProp<ImageStyle> };
 
-/** Moneda Πrfect: un círculo dorado con el símbolo π. */
+const COIN = require('../../assets/coin.png');
+
+/** Moneda Πrfect: un ícono dorado con el símbolo π (una sola imagen). */
 export default function Coin({ size = scale(22), style }: Props) {
   return (
-    <View
-      style={[
-        styles.coin,
-        { width: size, height: size, borderRadius: size / 2 },
-        style,
-      ]}
+    <Image
+      source={COIN}
+      style={[{ width: size, height: size }, style]}
+      resizeMode="contain"
       accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
-      <Text style={[styles.symbol, { fontSize: size * 0.62 }]}>π</Text>
-    </View>
+      importantForAccessibility="no"
+    />
   );
 }
 
@@ -49,18 +53,6 @@ export function CoinAmount({
 }
 
 const styles = StyleSheet.create({
-  coin: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: rankColors.oro,
-    borderWidth: 2,
-    borderColor: rankColors.oroClaro,
-  },
-  symbol: {
-    fontFamily: fonts.bold,
-    color: colors.white,
-    marginTop: -1,
-  },
   amount: {
     flexDirection: 'row',
     alignItems: 'center',

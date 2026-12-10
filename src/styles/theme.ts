@@ -14,7 +14,8 @@ export const colors = {
 
   // Variantes derivadas (transparencias de la paleta)
   navyMuted: 'rgba(25, 18, 101, 0.62)',
-  navySoft: 'rgba(25, 18, 101, 0.08)',
+  // Fondo suave de filas y casillas: se ve tanto en tarjetas claras como oscuras
+  navySoft: 'rgba(110, 106, 170, 0.14)',
   lavenderSoft: 'rgba(153, 150, 185, 0.35)',
   whiteMuted: 'rgba(255, 255, 255, 0.72)',
   whiteSoft: 'rgba(255, 255, 255, 0.14)',

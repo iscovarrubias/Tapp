@@ -48,6 +48,8 @@ export type Wallet = {
   /** Sonidos suaves y vibración al responder. */
   sound: boolean;
   vibration: boolean;
+  /** Modo oscuro: tarjetas oscuras con texto claro, sobre cualquier tema. */
+  darkMode: boolean;
 };
 
 export const EMPTY_WALLET: Wallet = {
@@ -64,6 +66,7 @@ export const EMPTY_WALLET: Wallet = {
   accessibleMode: false,
   sound: true,
   vibration: true,
+  darkMode: false,
 };
 
 export function isPlus(wallet: Wallet, now = Date.now()): boolean {

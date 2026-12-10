@@ -270,6 +270,19 @@ export const en: Record<string, string> = {
   Océano: 'Ocean',
   Vino: 'Wine',
   Grafito: 'Graphite',
+  Lavanda: 'Lavender',
+  Menta: 'Mint',
+  Durazno: 'Peach',
+  Cielo: 'Sky',
+  Rosa: 'Pink',
+  Neón: 'Neon',
+  Turquesa: 'Turquoise',
+  Clásicos: 'Classics',
+  Pasteles: 'Pastels',
+  Llamativos: 'Vivid',
+  'Modo oscuro': 'Dark mode',
+  'Tarjetas oscuras, ideal para jugar de noche':
+    'Dark cards, great for playing at night',
   'Modo prueba: no se cobrará nada. Se activará Plus por un mes para que lo pruebes.':
     'Test mode: you will not be charged. Plus will be active for one month so you can try it.',
   'Se cobrarán {x}. Puedes cancelar cuando quieras.':

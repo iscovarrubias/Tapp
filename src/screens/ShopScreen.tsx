@@ -34,7 +34,7 @@ import {
   dailyRewardAmount,
 } from '../utils/economy';
 import { REPAIR_WINDOW_DAYS, daysBetween, dayKey } from '../utils/streak';
-import { THEMES } from '../styles/themes';
+import { THEMES, THEME_GROUPS } from '../styles/themes';
 import { colors, fonts, scale } from '../styles/theme';
 
 type Props = StackScreenProps<RootStackParamList, 'Tienda'>;
@@ -236,56 +236,72 @@ export default function ShopScreen({ navigation }: Props) {
 
           {/* Temas */}
           <Section title="Temas">
-            <View style={styles.themes}>
-              {THEMES.map(t => {
-                const usable = canUseTheme(wallet, t.id, plus);
-                const inUse = theme.id === t.id;
-                const onPress = () => {
-                  if (usable) {
-                    shop.setTheme(t.id);
-                    setMessage(null);
-                  } else {
-                    notify(shop.buyTheme(t.id), `¡Tema ${t.name} listo!`);
-                  }
-                };
-                return (
-                  <Pressable
-                    key={t.id}
-                    onPress={onPress}
-                    accessibilityRole="button"
-                    accessibilityLabel={tr(
-                      `Tema ${t.name}${
-                        inUse
-                          ? ', en uso'
-                          : usable
-                          ? ''
-                          : `, ${t.price} monedas`
-                      }`,
-                    )}
-                    style={[styles.theme, inUse && styles.themeInUse]}
-                  >
-                    <View
-                      style={[styles.swatch, { backgroundColor: t.background }]}
-                    >
-                      <View
-                        style={[styles.swatchCard, { backgroundColor: t.card }]}
-                      />
-                    </View>
-                    <Text style={styles.themeName}>{t.name}</Text>
-                    {inUse ? (
-                      <Text style={styles.themeState}>En uso</Text>
-                    ) : usable ? (
-                      <Text style={styles.themeState}>Usar</Text>
-                    ) : (
-                      <View style={styles.themePrice}>
-                        <Coin size={scale(16)} />
-                        <Text style={styles.themeState}>{t.price}</Text>
-                      </View>
-                    )}
-                  </Pressable>
-                );
-              })}
-            </View>
+            {THEME_GROUPS.map(group => (
+              <View key={group} style={styles.themeGroup}>
+                <Text style={styles.themeGroupTitle}>{group}</Text>
+                <View style={styles.themes}>
+                  {THEMES.filter(t => t.group === group).map(t => {
+                    const usable = canUseTheme(wallet, t.id, plus);
+                    const inUse = theme.id === t.id;
+                    const onPress = () => {
+                      if (usable) {
+                        shop.setTheme(t.id);
+                        setMessage(null);
+                      } else {
+                        notify(shop.buyTheme(t.id), `¡Tema ${t.name} listo!`);
+                      }
+                    };
+                    return (
+                      <Pressable
+                        key={t.id}
+                        onPress={onPress}
+                        accessibilityRole="button"
+                        accessibilityLabel={tr(
+                          `Tema ${t.name}${
+                            inUse
+                              ? ', en uso'
+                              : usable
+                              ? ''
+                              : `, ${t.price} monedas`
+                          }`,
+                        )}
+                        style={[styles.theme, inUse && styles.themeInUse]}
+                      >
+                        <View
+                          style={[
+                            styles.swatch,
+                            { backgroundColor: t.background },
+                          ]}
+                        >
+                          <View
+                            style={[
+                              styles.swatchCard,
+                              { backgroundColor: t.card },
+                            ]}
+                          >
+                            <View style={styles.swatchLine} />
+                            <View
+                              style={[styles.swatchLine, styles.swatchShort]}
+                            />
+                          </View>
+                        </View>
+                        <Text style={styles.themeName}>{t.name}</Text>
+                        {inUse ? (
+                          <Text style={styles.themeState}>En uso</Text>
+                        ) : usable ? (
+                          <Text style={styles.themeState}>Usar</Text>
+                        ) : (
+                          <View style={styles.themePrice}>
+                            <Coin size={scale(16)} />
+                            <Text style={styles.themeState}>{t.price}</Text>
+                          </View>
+                        )}
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+            ))}
           </Section>
         </Card>
       </ScrollView>
@@ -391,7 +407,9 @@ function PriceButton({
       ]}
     >
       <Coin size={scale(18)} />
-      <Text style={styles.priceText}>{label ?? price}</Text>
+      <Text onLight style={styles.priceText}>
+        {label ?? price}
+      </Text>
     </Pressable>
   );
 }
@@ -531,8 +549,8 @@ const styles = StyleSheet.create({
     gap: scale(10),
   },
   theme: {
-    flexGrow: 1,
-    flexBasis: '30%',
+    flexBasis: '31%',
+    maxWidth: '32%',
     alignItems: 'center',
     gap: scale(4),
     paddingVertical: scale(12),
@@ -544,20 +562,38 @@ const styles = StyleSheet.create({
   themeInUse: {
     borderColor: colors.green,
   },
+  // Vista previa del tema: una pantalla en miniatura con su tarjeta
+  // centrada (mismo margen por todos lados).
   swatch: {
-    width: scale(52),
-    height: scale(52),
-    borderRadius: scale(26),
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: scale(46),
+    height: scale(64),
+    borderRadius: scale(12),
+    padding: scale(6),
   },
   swatchCard: {
-    width: scale(26),
-    height: scale(34),
-    borderTopLeftRadius: scale(13),
-    borderTopRightRadius: scale(13),
-    borderBottomLeftRadius: scale(4),
-    borderBottomRightRadius: scale(4),
+    flex: 1,
+    borderRadius: scale(8),
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: scale(4),
+  },
+  swatchLine: {
+    width: '60%',
+    height: scale(3),
+    borderRadius: scale(2),
+    backgroundColor: colors.lavender,
+  },
+  swatchShort: {
+    width: '36%',
+  },
+  themeGroup: {
+    marginTop: scale(6),
+    gap: scale(8),
+  },
+  themeGroupTitle: {
+    fontFamily: fonts.semibold,
+    fontSize: scale(14),
+    color: colors.navyMuted,
   },
   themeName: {
     fontFamily: fonts.semibold,

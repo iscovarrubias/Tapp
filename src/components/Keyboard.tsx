@@ -62,6 +62,7 @@ export default function Keyboard({
                 ]}
               >
                 <Text
+                  onLight
                   style={[styles.keyText, isBackspace && styles.backspaceText]}
                 >
                   {key === '-' ? '±' : key}

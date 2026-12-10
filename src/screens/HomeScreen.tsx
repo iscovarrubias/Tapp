@@ -23,13 +23,17 @@ import { setTutorialSeen, tutorialSeen } from '../onboarding/tutorial';
 import { colors, fonts, isWideLayout, scale } from '../styles/theme';
 import { dayKey } from '../utils/streak';
 
+
+const LOGO = require('../../assets/LOGO.png');
+/** Logo en color crema, para el modo oscuro. */
+const LOGO_LIGHT = require('../../assets/LOGO-claro.png');
 type Props = StackScreenProps<RootStackParamList, 'Home'>;
 
 export default function HomeScreen({ navigation }: Props) {
   const { width, height } = useWindowDimensions();
   // En pantallas anchas: logo a la izquierda, racha y botones a la derecha
   const wide = isWideLayout(width, height);
-  const { wallet, plus, dailyAvailable, totals } = useStats();
+  const { wallet, plus, dailyAvailable, totals, theme } = useStats();
   const [showTutorial, setShowTutorial] = useState(false);
   // La primera vez (o si se pidió en Ajustes) se muestra el tutorial
   useFocusEffect(
@@ -67,7 +71,7 @@ export default function HomeScreen({ navigation }: Props) {
           <View style={[styles.content, wide && styles.contentWide]}>
             <View style={[styles.brand, wide && styles.column]}>
               <Image
-                source={require('../../assets/LOGO.png')}
+                source={theme.dark ? LOGO_LIGHT : LOGO}
                 style={styles.logo}
                 resizeMode="contain"
                 accessibilityLabel={tr('Logo de la app')}

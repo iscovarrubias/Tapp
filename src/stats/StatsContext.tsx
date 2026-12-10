@@ -38,7 +38,7 @@ import {
   type Progress,
   type Wallet,
 } from '../utils/economy';
-import { themeById, type AppTheme } from '../styles/themes';
+import { themeById, withDarkMode, type AppTheme } from '../styles/themes';
 import {
   EMPTY_TOTALS,
   addAnswer,
@@ -92,7 +92,7 @@ type StatsState = {
   }) => number;
   /** Cambia un ajuste (sonido, vibración, modo accesible). */
   setSetting: (
-    key: 'sound' | 'vibration' | 'accessibleMode',
+    key: 'sound' | 'vibration' | 'accessibleMode' | 'darkMode',
     on: boolean,
   ) => void;
   claimDaily: () => number;
@@ -468,8 +468,11 @@ export function StatsProvider({ children }: { children: React.ReactNode }) {
       dayStreak: currentDayStreak(stats, today),
       playedToday: stats.lastPlayed === today,
       plus,
-      theme: themeById(
-        canUseTheme(wallet, wallet.theme, plus) ? wallet.theme : null,
+      theme: withDarkMode(
+        themeById(
+          canUseTheme(wallet, wallet.theme, plus) ? wallet.theme : null,
+        ),
+        wallet.darkMode,
       ),
       usedFreezes,
       accessibleMode: wallet.accessibleMode || screenReader,

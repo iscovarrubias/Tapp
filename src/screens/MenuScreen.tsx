@@ -63,6 +63,7 @@ export default function MenuScreen({ navigation, route }: Props) {
                   ]}
                 >
                   <Text
+                    onLight
                     style={[
                       styles.ramaText,
                       selected && styles.ramaTextSelected,
@@ -73,7 +74,11 @@ export default function MenuScreen({ navigation, route }: Props) {
                   <View
                     style={[styles.radio, selected && styles.radioSelected]}
                   >
-                    {selected && <Text style={styles.check}>✓</Text>}
+                    {selected && (
+                      <Text onLight style={styles.check}>
+                        ✓
+                      </Text>
+                    )}
                   </View>
                 </Pressable>
               );

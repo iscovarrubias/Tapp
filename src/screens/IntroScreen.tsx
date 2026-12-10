@@ -13,11 +13,15 @@ import Video from 'react-native-video';
 import type { StackScreenProps } from '@react-navigation/stack';
 import type { RootStackParamList } from '../types';
 import { tr } from '../i18n';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cardMetrics } from '../components/Card';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppTheme } from '../stats/StatsContext';
 import { colors, fonts, scale } from '../styles/theme';
 
+
+const LOGO = require('../../assets/LOGO.png');
+/** Logo en color crema, para el modo oscuro. */
+const LOGO_LIGHT = require('../../assets/LOGO-claro.png');
 type Props = StackScreenProps<RootStackParamList, 'Intro'>;
 
 /**
@@ -105,7 +109,8 @@ export default function IntroScreen({ navigation }: Props) {
     );
   }
 
-  // La tarjeta de la intro es igual a la del Inicio en cualquier pantalla.
+  // La tarjeta de la intro mide lo mismo que la del inicio en cualquier
+  // pantalla (teléfono, tablet, horizontal o computador).
   const { cardWidth, cardHeight, radius } = cardMetrics(width, height, insets);
   const logoWidth = Math.min(cardWidth * 0.72, scale(300));
 
@@ -129,7 +134,7 @@ export default function IntroScreen({ navigation }: Props) {
               {
                 scale: card.interpolate({
                   inputRange: [0, 1],
-                  outputRange: [0.85, 1],
+                  outputRange: [0.6, 1],
                 }),
               },
             ],
@@ -150,7 +155,7 @@ export default function IntroScreen({ navigation }: Props) {
           }}
         >
           <Image
-            source={require('../../assets/LOGO.png')}
+            source={theme.dark ? LOGO_LIGHT : LOGO}
             style={[styles.logo, { width: logoWidth }]}
             resizeMode="contain"
             accessibilityLabel={tr('Logo de la app')}

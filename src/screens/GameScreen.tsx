@@ -512,6 +512,7 @@ export default function GameScreen({ navigation, route }: Props) {
               accessibilityLabel={tr(`Tu respuesta: ${state.input || 'vacía'}`)}
             >
               <Text
+                onLight
                 style={[styles.answerText, !state.input && styles.placeholder]}
                 numberOfLines={1}
                 adjustsFontSizeToFit
@@ -570,7 +571,9 @@ export default function GameScreen({ navigation, route }: Props) {
                     accessibilityRole="button"
                     style={styles.voiceButton}
                   >
-                    <Text style={styles.voiceText}>Repetir</Text>
+                    <Text onLight style={styles.voiceText}>
+                      Repetir
+                    </Text>
                   </Pressable>
                 )}
                 {canListen && (
@@ -580,7 +583,7 @@ export default function GameScreen({ navigation, route }: Props) {
                     accessibilityRole="button"
                     style={[styles.voiceButton, listening && styles.dim]}
                   >
-                    <Text style={styles.voiceText}>
+                    <Text onLight style={styles.voiceText}>
                       {listening ? 'Escuchando…' : 'Responder con voz'}
                     </Text>
                   </Pressable>

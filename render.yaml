@@ -1,0 +1,19 @@
+# Render Blueprint de Πrfect: servidor + versión web en un solo servicio gratis.
+# En Render: New > Blueprint > elige este repositorio. Solo te pedirá DATABASE_URL
+# (la dirección de tu base de datos de Neon). JWT_SECRET se genera solo.
+services:
+  - type: web
+    name: pirfect
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci && npm run web:build && cd server && npm ci
+    startCommand: cd server && npm start
+    healthCheckPath: /api/estado
+    envVars:
+      - key: NODE_VERSION
+        value: 22.13.0
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true

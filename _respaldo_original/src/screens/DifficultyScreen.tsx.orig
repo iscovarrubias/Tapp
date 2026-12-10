@@ -1,0 +1,103 @@
+import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import { StackNavigationProp } from '@react-navigation/stack';
+import { RootStackParamList } from '../types';
+import styles from '../styles/styles';
+
+type DifficultyScreenNavigationProp = StackNavigationProp<RootStackParamList, 'Difficulty'>;
+
+type Props = {
+  navigation: DifficultyScreenNavigationProp;
+  route: { params: { ramas: string[] } };
+};
+
+export default function DifficultyScreen({ navigation, route }: Props) {
+  const { ramas } = route.params;
+  const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
+
+  const levels = [
+    { label: 'Súper Fácil', time: 30, color: '#4BAD75' },
+    { label: 'Fácil', time: 25, color: '#A0AD4B' },
+    { label: 'Medio', time: 20, color: '#AD8B4B' },
+    { label: 'Medio Difícil', time: 15, color: '#9E5E30' },
+    { label: 'Difícil', time: 10, color: '#A7553F' },
+    { label: 'Súper Difícil', time: 5, color: '#872B2B' },
+  ];
+
+  const handleLevelSelect = (index: number) => {
+    setSelectedLevel(index);
+  };
+
+const empezarJuego = () => {
+  if (selectedLevel === null) return;
+
+  const levelTime = levels[selectedLevel].time;
+
+  type ExerciseScreens = 'Aritmética' | 'Álgebra' | 'Geometría' | 'Trigonometría' | 'Cálculo';
+
+  if (ramas.length === 1) {
+    const screen = ramas[0] as ExerciseScreens;
+    navigation.navigate(screen, { timeLimit: levelTime });
+  } else {
+    navigation.navigate('Mixto', { ramas, timeLimit: levelTime });
+  }
+};
+
+  return (
+    <View style={styles.container}>
+      <View style={[styles.fondo, { zIndex: -1 }]} />
+
+      <ScrollView contentContainerStyle={{ alignItems: 'center', paddingVertical: 20 }}>
+        <View style={styles.contentContainer}>
+          <Text style={styles.title}>Elige la dificultad</Text>
+
+          {levels.map((level, index) => {
+            const selected = selectedLevel === index;
+            return (
+              <TouchableOpacity
+                key={level.label}
+                style={[
+                  styles.button,
+                  {
+                    backgroundColor: level.color,
+                    marginVertical: 8,
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                  },
+                  selected && { borderWidth: 2, borderColor: '#191265' },
+                ]}
+                onPress={() => handleLevelSelect(index)}
+              >
+                <Text style={[styles.buttonText, { color: 'white' }]}>{level.label}</Text>
+                {selected && (
+                  <Text style={{ fontSize: 18, color: 'white' }}>✓</Text>
+                )}
+              </TouchableOpacity>
+            );
+          })}
+
+          <TouchableOpacity
+            style={[
+              styles.button,
+              {
+                backgroundColor: '#9996B9',
+                marginTop: 20,
+                borderRadius: 22,
+                paddingVertical: 14,
+                paddingHorizontal: 25,
+              },
+              selectedLevel === null && { opacity: 0.6 },
+            ]}
+            onPress={empezarJuego}
+            disabled={selectedLevel === null}
+          >
+            <Text style={[styles.buttonText, { color: '#191265', fontWeight: '700' }]}>
+              ¡A calcular!
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </View>
+  );
+}

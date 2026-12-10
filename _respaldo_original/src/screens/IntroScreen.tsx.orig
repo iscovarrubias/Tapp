@@ -1,0 +1,74 @@
+import React from 'react';
+import { View, StyleSheet, Dimensions } from 'react-native';
+import Video from 'react-native-video';
+import { useNavigation } from '@react-navigation/native';
+import { StackNavigationProp } from '@react-navigation/stack';
+import { RootStackParamList } from '../types';
+
+type IntroScreenNavigationProp = StackNavigationProp<RootStackParamList, 'Intro'>;
+
+const { width, height } = Dimensions.get('window');
+
+export default function IntroScreen() {
+  const navigation = useNavigation<IntroScreenNavigationProp>();
+
+  // IMPORTANTE: Asegúrate de que la ruta sea correcta
+  const videoSource = require('../../assets/videos/Intro.mp4');
+
+  const handleVideoEnd = () => {
+    navigation.navigate('Home');
+  };
+
+  const handleError = (error: any) => {
+    console.log('Error cargando video:', error);
+    // Fallback: ir al menú después de 2 segundos
+    setTimeout(() => {
+      navigation.navigate('Home');
+    }, 2000);
+  };
+
+  // Fallback por si acaso (pero con menos tiempo)
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      navigation.navigate('Home');
+    }, 5000); // 5 segundos máximo
+    
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <View style={styles.container}>
+      <Video
+        source={videoSource}
+        style={styles.video}
+        resizeMode="cover"
+        onEnd={handleVideoEnd}
+        onError={handleError}
+        paused={false}
+        repeat={false}
+        muted={true}
+        ignoreSilentSwitch="ignore"
+        playWhenInactive={true}
+        playInBackground={false}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#000',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  video: {
+    width: width,
+    height: height,
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    bottom: 0,
+    right: 0,
+  },
+});

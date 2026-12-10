@@ -1,0 +1,49 @@
+import React from "react";
+import { View, Text, Image, TouchableOpacity } from "react-native";
+import styles from "../styles/styles";
+import { RootStackParamList } from "../types";
+
+type Props = {
+  navigation: any;
+};
+
+export default function HomeScreen({ navigation }: Props) {
+  return (
+    <View style={styles.container}>
+      {/* Fondo */}
+      <View style={styles.fondo} />
+
+      {/* Contenedor central */}
+      <View style={styles.contentContainer}>
+        {/* Logo */}
+        <Image
+          source={require("../../assets/LOGO.png")}
+          style={{ width: 300, height: 300, marginBottom: 10 }}
+          resizeMode="contain"
+        />
+
+        {/* Texto debajo del logo */}
+        <Text
+          style={{
+            fontFamily: "Geologica",
+            fontSize: 22,
+            fontWeight: "600",
+            color: "#000000ff",
+            marginBottom: 40,
+            textAlign: "center",
+          }}
+        >
+          Educational Game
+        </Text>
+
+  
+<TouchableOpacity
+  style={styles.button}
+  onPress={() => navigation.navigate("Menu")}
+>
+  <Text style={styles.buttonText}>▶ Jugar</Text>
+</TouchableOpacity>
+      </View>
+    </View>
+  );
+}

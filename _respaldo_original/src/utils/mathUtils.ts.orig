@@ -1,0 +1,330 @@
+export const operations = ['+', '-', '×', '÷'] as const;
+
+export type ArithmeticExercise = {
+  a: number;
+  b: number;
+  op: typeof operations[number];
+};
+
+export type AlgebraExercise = {
+  x?: number;
+  a: number;
+  b: number;
+  op: '+' | '-';
+};
+
+export type GeometryExercise = 
+  | { type: 'cuadrado'; lado: number }
+  | { type: 'rectangulo'; ancho: number; alto: number }
+  | { type: 'circulo'; radio: number }
+  | { type: 'triangulo'; base: number; altura: number }
+  | { type: 'perimetro-cuadrado'; lado: number }
+  | { type: 'perimetro-rectangulo'; ancho: number; alto: number };
+
+export type TrigExercise = {
+  angle: number; 
+  func: 'sin' | 'cos' | 'tan';
+};
+
+export type CalculusExercise = {
+  coef: number;
+  exp: number;
+};
+
+// ========== FUNCIONES BÁSICAS ==========
+export function getRandomInt(min: number, max: number): number {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+export function isValidNumberInput(text: string): boolean {
+  return /^-?\d*\.?\d*$/.test(text);
+}
+
+// ========== ARITMÉTICA ==========
+export function generateArithmeticExercise(): ArithmeticExercise {
+  const op = operations[getRandomInt(0, operations.length - 1)];
+  let a = getRandomInt(1, 20);
+  let b = getRandomInt(1, 20);
+  if (op === '÷') {
+    b = getRandomInt(1, 10);
+    a = b * getRandomInt(1, 10);
+  }
+  return { a, b, op };
+}
+
+export function getArithmeticResult({ a, b, op }: ArithmeticExercise): number {
+  switch (op) {
+    case '+': return a + b;
+    case '-': return a - b;
+    case '×': return a * b;
+    case '÷': return a / b;
+    default: return 0;
+  }
+}
+
+// ========== ÁLGEBRA ==========
+export function generateAlgebraExercise(): AlgebraExercise {
+  const a = getRandomInt(1, 20);
+  const x = getRandomInt(1, 20);
+  return { x, a, b: x + a, op: '+' };
+}
+
+export function getAlgebraResult({ a, b, op }: AlgebraExercise): number {
+  switch (op) {
+    case '+': return b - a;
+    case '-': return b + a;
+    default: return 0;
+  }
+}
+
+// ========== GEOMETRÍA ==========
+export function generateGeometryExercise(): GeometryExercise {
+  const types = ['cuadrado', 'rectangulo', 'circulo', 'triangulo', 'perimetro-cuadrado', 'perimetro-rectangulo'] as const;
+  const t = types[getRandomInt(0, types.length - 1)];
+
+  switch (t) {
+    case 'cuadrado': 
+      return { type: 'cuadrado', lado: getRandomInt(2, 10) };
+    case 'rectangulo': 
+      return { 
+        type: 'rectangulo', 
+        ancho: getRandomInt(3, 8), 
+        alto: getRandomInt(3, 8) 
+      };
+    case 'circulo': 
+      return { type: 'circulo', radio: getRandomInt(2, 6) };
+    case 'triangulo':
+      return {
+        type: 'triangulo',
+        base: getRandomInt(3, 8),
+        altura: getRandomInt(3, 8)
+      };
+    case 'perimetro-cuadrado':
+      return { type: 'perimetro-cuadrado', lado: getRandomInt(2, 8) };
+    case 'perimetro-rectangulo':
+      return {
+        type: 'perimetro-rectangulo',
+        ancho: getRandomInt(2, 6),
+        alto: getRandomInt(2, 6)
+      };
+  }
+}
+
+export function getGeometryResult(ex: GeometryExercise): number {
+  switch (ex.type) {
+    case 'cuadrado': return ex.lado ** 2;
+    case 'rectangulo': return ex.ancho * ex.alto;
+    case 'circulo': return Math.PI * ex.radio ** 2;
+    case 'triangulo': return (ex.base * ex.altura) / 2;
+    case 'perimetro-cuadrado': return ex.lado * 4;
+    case 'perimetro-rectangulo': return (ex.ancho + ex.alto) * 2;
+  }
+}
+
+export function getGeometryFormula(exercise: GeometryExercise): {
+  text: string;
+  formula: string;
+} {
+  switch (exercise.type) {
+    case 'cuadrado':
+      return {
+        text: `Área = lado × lado`,
+        formula: `A = ${exercise.lado} × ${exercise.lado}`
+      };
+    case 'rectangulo':
+      return {
+        text: `Área = ancho × alto`,
+        formula: `A = ${exercise.ancho} × ${exercise.alto}`
+      };
+    case 'circulo':
+      return {
+        text: `Área = π × radio²`,
+        formula: `A = π × ${exercise.radio}²`
+      };
+    case 'triangulo':
+      return {
+        text: `Área = (base × altura) ÷ 2`,
+        formula: `A = (${exercise.base} × ${exercise.altura}) ÷ 2`
+      };
+    case 'perimetro-cuadrado':
+      return {
+        text: `Perímetro = 4 × lado`,
+        formula: `P = 4 × ${exercise.lado}`
+      };
+    case 'perimetro-rectangulo':
+      return {
+        text: `Perímetro = 2 × (ancho + alto)`,
+        formula: `P = 2 × (${exercise.ancho} + ${exercise.alto})`
+      };
+  }
+}
+
+// ========== TRIGONOMETRÍA ==========
+export function generateTrigExercise(): TrigExercise {
+  const funcs = ['sin', 'cos', 'tan'] as const;
+  return {
+    func: funcs[getRandomInt(0, funcs.length - 1)],
+    angle: getRandomInt(0, 360),
+  };
+}
+
+export function getTrigResult({ angle, func }: TrigExercise): number {
+  const rad = (angle * Math.PI) / 180;
+  switch (func) {
+    case 'sin': return Math.sin(rad);
+    case 'cos': return Math.cos(rad);
+    case 'tan': return Math.tan(rad);
+    default: return 0;
+  }
+}
+
+// Función para redondear resultados de trigonometría
+export function getRoundedTrigResult(exercise: TrigExercise, decimals: number = 2): number {
+  const result = getTrigResult(exercise);
+  const factor = Math.pow(10, decimals);
+  return Math.round(result * factor) / factor;
+}
+
+// ========== CÁLCULO SIMPLIFICADO (PARA CÁLCULO MENTAL) ==========
+export function generateCalculusExercise(): CalculusExercise {
+  // Para cálculo mental rápido: números pequeños
+  return { 
+    coef: getRandomInt(1, 6),    // Coeficiente pequeño: 1-6
+    exp: getRandomInt(0, 4)      // Exponente pequeño: 0-4
+  };
+}
+
+// Función ULTRA SIMPLE para cálculo mental (COMPATIBLE)
+export function getCalculusDerivative({ coef, exp }: CalculusExercise): string {
+  // Caso 1: Constante → derivada = 0
+  if (exp === 0) return '0';
+  
+  // Caso 2: x → derivada = coeficiente
+  if (exp === 1) return coef.toString();
+  
+  // Caso 3: x^n → aplicar regla de potencia
+  const newCoef = coef * exp;
+  const newExp = exp - 1;
+  
+  // Formato amigable para cálculo mental:
+  if (newExp === 0) return `${newCoef}`;          // Ej: 12 (sin x)
+  if (newExp === 1) return `${newCoef}x`;         // Ej: 12x (sin ^1)
+  return `${newCoef}x^${newExp}`;                // Ej: 12x^2
+}
+
+// Función de verificación SUPER SIMPLE (COMPATIBLE con tu screen)
+export function isCalculusAnswerCorrect(userAnswer: string, exercise: CalculusExercise): {
+  isCorrect: boolean;
+  correctAnswer: string;
+  userFormat: string;
+} {
+  const user = userAnswer.trim().toLowerCase();
+  const correct = getCalculusDerivative(exercise).toLowerCase();
+  
+  // Formatos aceptados (todos simples, para cálculo mental rápido):
+  const accepted = [
+    correct,                                          // Formato estándar
+    correct.replace('^', ''),                         // 12x^2 → 12x2
+    correct.replace('x^', 'x'),                       // 12x^2 → 12x2
+    correct === '0' ? 'cero' : correct,               // Acepta "cero" para constantes
+    correct.replace('x', '*x').replace('**', '*'),    // 12x → 12*x
+    
+    // Para cálculo mental rápido - formatos numéricos simples:
+    correct === '0' ? '0' : correct,                  // Solo número para constantes
+    correct.includes('x') ? correct.split('x')[0] : correct, // Solo coeficiente
+  ];
+  
+  // También aceptar sin exponente cuando es 1
+  if (correct.includes('x') && !correct.includes('^')) {
+    accepted.push(correct + '^1');
+  }
+  
+  // Para cálculo mental: aceptar solo el número cuando es obvio
+  // Ej: si respuesta es "6x", aceptar "6"
+  if (correct.includes('x') && !correct.includes('^')) {
+    const justNumber = correct.split('x')[0];
+    if (justNumber) {
+      accepted.push(justNumber);
+    }
+  }
+  
+  const isCorrect = accepted.includes(user);
+  
+  return {
+    isCorrect,
+    correctAnswer: correct,
+    userFormat: user
+  };
+}
+
+// Función para mostrar el ejercicio
+export function formatCalculusExercise(exercise: CalculusExercise): {
+  displayText: string;
+  formulaText: string;
+  hintText: string;
+} {
+  const { coef, exp } = exercise;
+  
+  // Texto principal - MÁS CLARO PARA CÁLCULO MENTAL
+  let displayText = '';
+  if (exp === 0) {
+    displayText = `Deriva: ${coef}`;
+  } else if (exp === 1) {
+    displayText = `Deriva: ${coef}x`;
+  } else {
+    displayText = `Deriva: ${coef}x^${exp}`;
+  }
+  
+  // Fórmula
+  const formulaText = `d/dx (${displayText.replace('Deriva: ', '')})`;
+  
+  // Pista - MÁS ÚTIL PARA CÁLCULO MENTAL
+  let hintText = '';
+  
+  if (exp === 0) {
+    hintText = 'La derivada de una constante es 0';
+  } else if (exp === 1) {
+    hintText = `Regla: ${coef} × 1 = ${coef}`;
+  } else {
+    const newCoef = coef * exp;
+    hintText = `Regla: ${coef} × ${exp} = ${newCoef}, exponente ${exp} → ${exp-1}`;
+  }
+  
+  return { displayText, formulaText, hintText };
+}
+
+// NUEVA: Función para obtener ayuda visual del formato esperado
+export function getCalculusFormatHint(exercise: CalculusExercise): string {
+  const { coef, exp } = exercise;
+  
+  if (exp === 0) {
+    return 'Respuesta esperada: 0 (solo un número)';
+  } else if (exp === 1) {
+    return `Respuesta esperada: ${coef} o ${coef}x (solo el número o con x)`;
+  } else {
+    const newCoef = coef * exp;
+    const newExp = exp - 1;
+    return `Respuesta esperada: ${newCoef}x^${newExp} o ${newCoef}x${newExp}`;
+  }
+}
+
+// NUEVA: Función para validar si el usuario solo ingresó números (cálculo mental)
+export function isValidMentalCalculation(input: string, exercise: CalculusExercise): boolean {
+  const user = input.trim();
+  
+  // Si solo son números, es cálculo mental rápido
+  if (/^\d+$/.test(user)) {
+    const { coef, exp } = exercise;
+    
+    if (exp === 0) {
+      return user === '0';
+    } else if (exp === 1) {
+      return user === coef.toString();
+    } else {
+      const newCoef = coef * exp;
+      return user === newCoef.toString();
+    }
+  }
+  
+  return false;
+}

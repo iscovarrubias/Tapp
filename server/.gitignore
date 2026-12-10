@@ -1,0 +1,6 @@
+node_modules/
+data/
+.env
+
+# Versión web compilada (npm run web:build)
+public/

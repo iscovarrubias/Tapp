@@ -79,11 +79,11 @@ android {
 
     namespace "com.tapp"
     defaultConfig {
-        applicationId "com.tapp"
+        applicationId "com.pirfect.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
-        versionName "1.0"
+        versionName "1.0.0"
     }
     signingConfigs {
         debug {
@@ -92,15 +92,25 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // Firma de publicación: los datos van en ~/.gradle/gradle.properties
+        // (nunca dentro del proyecto). Ver GUIA.md, "Publicar en Google Play".
+        if (project.hasProperty('PIRFECT_UPLOAD_STORE_FILE')) {
+            release {
+                storeFile file(PIRFECT_UPLOAD_STORE_FILE)
+                storePassword PIRFECT_UPLOAD_STORE_PASSWORD
+                keyAlias PIRFECT_UPLOAD_KEY_ALIAS
+                keyPassword PIRFECT_UPLOAD_KEY_PASSWORD
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            // Con la llave de publicación configurada se firma con ella;
+            // si no, con la de prueba (sirve para probar, no para Play Store).
+            signingConfig project.hasProperty('PIRFECT_UPLOAD_STORE_FILE') ? signingConfigs.release : signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }

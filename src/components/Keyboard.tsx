@@ -1,44 +1,120 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import styles from '../styles/styles';
+import {
+  Pressable,
+  StyleProp,
+  StyleSheet,
+  View,
+  ViewStyle,
+} from 'react-native';
+import Text from './Text';
+import { tr } from '../i18n';
+import { colors, fonts, scale } from '../styles/theme';
+import type { KeyboardMode } from '../utils/mathUtils';
+import { BACKSPACE, KEY_ROWS } from '../utils/keyboardInput';
 
 type Props = {
-  userAnswer: string;
-  onInput: (text: string) => void;
+  mode: KeyboardMode;
+  onKey: (key: string) => void;
+  disabled?: boolean;
+  height: number;
+  style?: StyleProp<ViewStyle>;
 };
 
-const keys = [
-  ['7', '8', '9'],
-  ['4', '5', '6'],
-  ['1', '2', '3'],
-  ['.', '0', '-'],
-  ['←'],
-];
+const GAP = 8;
 
-export default function Keyboard({ userAnswer, onInput }: Props) {
-  const handleKeyPress = (key: string) => {
-    if (key === '←') {
-      onInput(userAnswer.slice(0, -1));
-    } else {
-      onInput(userAnswer + key);
-    }
-  };
+const ACCESSIBILITY_LABELS: Record<string, string> = {
+  [BACKSPACE]: 'Borrar',
+  '-': 'Cambiar signo',
+  '.': 'Punto decimal',
+  '^': 'Exponente',
+};
+
+/** Teclado numérico propio del juego (blanco sobre azul, borrar en vino). */
+export default function Keyboard({
+  mode,
+  onKey,
+  disabled = false,
+  height,
+  style,
+}: Props) {
+  const rows = KEY_ROWS[mode];
 
   return (
-    <View style={styles.keyboard}>
-      {keys.map((row, i) => (
-        <View key={i} style={styles.keyboardRow}>
-          {row.map((key) => (
-            <TouchableOpacity
-              key={key}
-              style={[styles.key, key === '←' && styles.keyBackspace]}
-              onPress={() => handleKeyPress(key)}
-            >
-              <Text style={styles.keyText}>{key}</Text>
-            </TouchableOpacity>
-          ))}
+    <View style={[styles.container, { height }, style]}>
+      {rows.map((row, rowIndex) => (
+        <View key={rowIndex} style={styles.row}>
+          {row.map(key => {
+            const isBackspace = key === BACKSPACE;
+            // En el teclado algebraico el borrar ocupa dos espacios
+            const flex = isBackspace ? 4 - row.length : 1;
+            return (
+              <Pressable
+                key={key}
+                onPress={() => onKey(key)}
+                disabled={disabled}
+                accessibilityRole="keyboardkey"
+                accessibilityLabel={tr(ACCESSIBILITY_LABELS[key] ?? key)}
+                style={({ pressed }) => [
+                  styles.key,
+                  { flex },
+                  isBackspace ? styles.backspaceKey : styles.numberKey,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Text
+                  style={[styles.keyText, isBackspace && styles.backspaceText]}
+                >
+                  {key === '-' ? '±' : key}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
       ))}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    width: '100%',
+    maxWidth: scale(560),
+    alignSelf: 'center',
+    paddingHorizontal: scale(14),
+    paddingVertical: GAP,
+    gap: GAP,
+  },
+  row: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: GAP,
+  },
+  key: {
+    borderRadius: scale(10),
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: colors.black,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.15,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  numberKey: {
+    backgroundColor: colors.white,
+  },
+  backspaceKey: {
+    backgroundColor: colors.wine,
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+  keyText: {
+    fontFamily: fonts.semibold,
+    fontSize: scale(22),
+    color: colors.navy,
+  },
+  backspaceText: {
+    color: colors.white,
+    fontSize: scale(24),
+  },
+});

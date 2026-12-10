@@ -1,0 +1,264 @@
+
+import { StyleSheet, Dimensions } from "react-native";
+
+const { width, height } = Dimensions.get("window");
+
+// Helpers para escalar
+const scale = (size: number) => (width / 412) * size;   // 412 es el diseño base
+const verticalScale = (size: number) => (height / 917) * size;
+
+const styles = StyleSheet.create({
+  // Estilos generales
+  container: {
+    flex: 1,
+    position: "relative",
+    backgroundColor: "#191265",
+    alignItems: "center",
+    justifyContent: "flex-start",
+    paddingTop: verticalScale(48),
+  },
+
+   ramaButton: {
+    backgroundColor: "#9996B9",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginVertical: 8,
+    width: "100%", // Esto hace que todos ocupen el 100% del contenedor
+    minHeight: 60, // Altura mínima consistente
+    paddingHorizontal: 20,
+    borderRadius: 12,
+  },
+
+  fondo: {
+    position: "absolute",
+    width: "100%",
+    height: "100%",
+    left: 0,
+    top: 0,
+    backgroundColor: "#191265",
+  },
+
+  contentContainer: {
+    position: "relative",
+    width: "90%", // adaptativo
+    height: verticalScale(822),
+    backgroundColor: "#EFEFD7",
+    borderRadius: scale(194),
+    alignItems: "center",
+    padding: scale(20),
+    overflow: "hidden",
+  },
+
+  title: {
+    fontFamily: "Geologica",
+    fontWeight: "700",
+    fontSize: scale(45),
+    lineHeight: scale(56),
+    textAlign: "center",
+    color: "#191265",
+    marginBottom: verticalScale(20),
+    marginTop: verticalScale(20),
+  },
+
+  timer: {
+    fontFamily: "Geologica",
+    fontWeight: "600",
+    fontSize: scale(24),
+    color: "#191265",
+    marginBottom: verticalScale(15),
+  },
+
+  errorIndicators: {
+    flexDirection: "row",
+    justifyContent: "center",
+    marginBottom: verticalScale(20),
+  },
+
+  errorDot: {
+    width: scale(15),
+    height: scale(15),
+    borderRadius: scale(7.5),
+    marginHorizontal: scale(5),
+  },
+
+  exercise: {
+    fontFamily: "Geologica",
+    fontWeight: "600",
+    fontSize: scale(28),
+    color: "#191265",
+    textAlign: "center",
+    marginBottom: verticalScale(20),
+  },
+
+  input: {
+    width: "80%",
+    height: verticalScale(50),
+    borderWidth: 2,
+    borderColor: "#9996B9",
+    borderRadius: scale(16),
+    paddingHorizontal: scale(15),
+    fontSize: scale(20),
+    fontFamily: "Geologica",
+    color: "#191265",
+    backgroundColor: "white",
+    marginBottom: verticalScale(20),
+    textAlign: "center",
+  },
+
+  keyboard: {
+    width: "100%",
+    marginBottom: verticalScale(20),
+  },
+
+  keyboardRow: {
+    flexDirection: "row",
+    justifyContent: "center",
+    marginBottom: verticalScale(10),
+  },
+
+  key: {
+    width: scale(70),
+    height: verticalScale(60),
+    backgroundColor: "#9996B9",
+    borderRadius: scale(12),
+    justifyContent: "center",
+    alignItems: "center",
+    marginHorizontal: scale(5),
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3,
+    elevation: 3,
+  },
+
+  keyBackspace: {
+    width: scale(150),
+    backgroundColor: "#4BAD75",
+  },
+
+  keyText: {
+    fontFamily: "Geologica",
+    fontWeight: "600",
+    fontSize: scale(24),
+    color: "white",
+  },
+
+  buttons: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    width: "100%",
+    marginBottom: verticalScale(20),
+  },
+
+button: {
+  backgroundColor: "#4BAD75",
+  paddingVertical: verticalScale(12),
+  paddingHorizontal: scale(20),
+  borderRadius: scale(22),
+  minWidth: scale(150),
+  alignItems: "center",
+  shadowColor: "#000",
+  shadowOffset: { width: 0, height: 4 },
+  shadowOpacity: 0.25,
+  shadowRadius: 4,
+  elevation: 4,
+  borderWidth: 2, // si lo tienes
+  borderColor: "#9996B9", // Si tienes un color de borde
+  overflow: "hidden",  // Añadir esto
+},
+
+  buttonText: {
+    fontFamily: "Geologica",
+    fontWeight: "600",
+    fontSize: scale(20),
+    color: "white",
+  },
+
+  result: {
+    fontFamily: "Geologica",
+    fontWeight: "600",
+    fontSize: scale(22),
+    color: "#191265",
+    textAlign: "center",
+    marginBottom: verticalScale(20),
+  },
+
+  // Estilos para el modal
+  modalContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(0,0,0,0.5)",
+  },
+
+  modalContent: {
+    backgroundColor: "white",
+    padding: scale(25),
+    borderRadius: scale(22),
+    alignItems: "center",
+    width: "80%",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 5,
+    elevation: 6,
+  },
+
+  modalTitle: {
+    fontSize: scale(24),
+    fontWeight: "bold",
+    marginBottom: verticalScale(15),
+    fontFamily: "Geologica",
+    color: "#191265",
+    textAlign: "center",
+  },
+
+  modalButton: {
+    backgroundColor: "#4BAD75",
+    padding: verticalScale(12),
+    borderRadius: scale(16),
+    marginVertical: verticalScale(8),
+    width: "100%",
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3,
+    elevation: 3,
+  },
+
+  modalButtonSecondary: {
+    backgroundColor: "#9996B9",
+  },
+
+  modalButtonText: {
+    color: "white",
+    textAlign: "center",
+    fontSize: scale(18),
+    fontFamily: "Geologica",
+    fontWeight: "600",
+  },
+
+    checkbox: {  // ESTILO NUEVO
+    width: scale(24),
+    height: scale(24),
+    borderWidth: 2,
+    borderColor: "#191265",
+    borderRadius: scale(4),
+    justifyContent: "center",
+    alignItems: "center",
+    marginLeft: scale(10),
+  },
+
+  checkmark: {  // ESTILO NUEVO
+    fontSize: scale(18),
+    color: "#191265",
+    fontWeight: "bold",
+  },
+  
+});
+
+
+
+export default styles;

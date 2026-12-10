@@ -1,0 +1,263 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { View, Text, TextInput, Modal, TouchableOpacity, Dimensions, ViewStyle, TextStyle } from 'react-native';
+import { StackNavigationProp } from '@react-navigation/stack';
+import { RootStackParamList } from '../types';
+import styles from '../styles/styles';
+import Keyboard from '../components/Keyboard';
+import {
+  CalculusExercise,
+  generateCalculusExercise,
+  isCalculusAnswerCorrect,
+  formatCalculusExercise
+} from '../utils/mathUtils';
+
+type CalculusScreenNavigationProp = StackNavigationProp<RootStackParamList, 'Cálculo'>;
+
+type Props = {
+  navigation: CalculusScreenNavigationProp;
+  route?: { params?: { timeLimit?: number } };
+};
+
+export default function CalculusScreen({ navigation, route }: Props) {
+  const [exercise, setExercise] = useState<CalculusExercise>(generateCalculusExercise());
+  const [userAnswer, setUserAnswer] = useState('');
+  const [result, setResult] = useState<string | null>(null);
+  const [errors, setErrors] = useState(0);
+  const [gameOver, setGameOver] = useState(false);
+  const [loseReason, setLoseReason] = useState<'time' | 'errors' | null>(null);
+  const [score, setScore] = useState(0);
+
+  const timeLimit = route?.params?.timeLimit || 20;
+  const [timeLeft, setTimeLeft] = useState(timeLimit);
+
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (gameOver) return;
+
+    if (timeLeft === 0) {
+      setLoseReason('time');
+      setGameOver(true);
+      return;
+    }
+
+    timerRef.current = setTimeout(() => setTimeLeft((t) => t - 1), 1000);
+
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, [timeLeft, gameOver]);
+
+  const advanceExercise = () => {
+    if (gameOver) return;
+    setExercise(generateCalculusExercise());
+    setUserAnswer('');
+    setResult(null);
+    setTimeLeft(timeLimit);
+  };
+
+  const handleUserInput = (input: string) => {
+    if (gameOver) return;
+    setUserAnswer(input);
+
+    // Verificar respuesta automáticamente (SOLO CON 2 ARGUMENTOS)
+    if (input.trim() !== '') {
+      const { isCorrect } = isCalculusAnswerCorrect(input, exercise);
+      if (isCorrect) {
+        setResult('Correcto');
+        setScore(prev => prev + 1);
+        setTimeout(() => advanceExercise(), 800);
+      }
+    }
+  };
+
+  const checkAnswer = () => {
+    if (userAnswer.trim() === '') {
+      setResult('Ingresa una respuesta');
+      return;
+    }
+
+    // SOLO 2 ARGUMENTOS: userAnswer y exercise
+    const { isCorrect, correctAnswer } = isCalculusAnswerCorrect(userAnswer, exercise);
+
+    if (isCorrect) {
+      setResult('Correcto');
+      setScore(prev => prev + 1);
+      setTimeout(() => advanceExercise(), 1000);
+    } else {
+      const newErrors = errors + 1;
+      setErrors(newErrors);
+      setResult(`Incorrecto. Era ${correctAnswer}`);
+      if (newErrors >= 3) {
+        setLoseReason('errors');
+        setGameOver(true);
+      } else {
+        setTimeout(() => advanceExercise(), 1000);
+      }
+    }
+  };
+
+  const restartGame = () => {
+    setErrors(0);
+    setGameOver(false);
+    setLoseReason(null);
+    setResult(null);
+    setExercise(generateCalculusExercise());
+    setUserAnswer('');
+    setTimeLeft(timeLimit);
+    setScore(0);
+  };
+
+  // Función para determinar el estilo del contenedor del resultado
+  const getResultStyle = (): ViewStyle => {
+    if (result?.startsWith('Correcto')) {
+      return {
+        backgroundColor: '#4CAF50',
+        borderRadius: 12,
+        paddingHorizontal: 24,
+        paddingVertical: 12,
+        alignSelf: 'center' as const,
+        marginTop: 10,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.3,
+        shadowRadius: 4,
+        elevation: 5,
+      };
+    } else if (result?.startsWith('Incorrecto')) {
+      return {
+        backgroundColor: '#F44336',
+        borderRadius: 12,
+        paddingHorizontal: 24,
+        paddingVertical: 12,
+        alignSelf: 'center' as const,
+        marginTop: 10,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.3,
+        shadowRadius: 4,
+        elevation: 5,
+      };
+    } else {
+      return {
+        alignSelf: 'center' as const,
+        marginTop: 10,
+      };
+    }
+  };
+
+  // Función para determinar el estilo del texto del resultado
+  const getResultTextStyle = (): TextStyle => {
+    if (result?.startsWith('Correcto')) {
+      return {
+        color: 'white',
+        fontSize: 22,
+        fontWeight: 'bold' as const,
+        textAlign: 'center' as const,
+      };
+    } else if (result?.startsWith('Incorrecto')) {
+      return {
+        color: 'white',
+        fontSize: 20,
+        fontWeight: '600' as const,
+        textAlign: 'center' as const,
+      };
+    } else {
+      return {
+        color: '#333',
+        fontSize: 20,
+      };
+    }
+  };
+
+  const exerciseInfo = formatCalculusExercise(exercise);
+
+  return (
+    <View style={{ flex: 1, backgroundColor: '#191265' }}>
+      <Text style={[styles.timer, { marginTop: 20, fontSize: 20, color: 'white', textAlign: 'center' }]}>
+        Puntaje: {score}
+      </Text>
+
+      {/* MITAD SUPERIOR */}
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-start', paddingTop: 10 }}>
+        <View style={styles.contentContainer}>
+          <Text style={[styles.timer, { marginTop: 10, fontSize: 26 }]}>
+            Tiempo: {timeLeft}s
+          </Text>
+
+          <View style={styles.errorIndicators}>
+            {[0, 1, 2].map((i) => (
+              <View key={i} style={[styles.errorDot, { backgroundColor: i < errors ? 'red' : 'lightgray' }]} />
+            ))}
+          </View>
+
+          {/* EJERCICIO DE CÁLCULO */}
+          <View style={{ marginBottom: 20, alignItems: 'center' }}>
+            <Text style={{ 
+              color: '#050505ff', 
+              fontSize: 22, 
+              fontWeight: 'bold', 
+              textAlign: 'center',
+              marginTop: 0
+            }}>
+              {exerciseInfo.displayText}
+            </Text>
+            
+          </View>
+
+          <TextInput
+            style={styles.input}
+            keyboardType="default"
+            value={userAnswer}
+            editable={false}
+            placeholder="Respuesta"
+          />
+
+          {!gameOver && (
+            <View style={styles.buttons}>
+              <TouchableOpacity style={styles.button} onPress={checkAnswer}>
+                <Text style={styles.buttonText}>Verificar</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.button} onPress={advanceExercise}>
+                <Text style={styles.buttonText}>Nuevo</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {result && (
+            <View style={getResultStyle()}>
+              <Text style={getResultTextStyle()}>{result}</Text>
+            </View>
+          )}
+        </View>
+      </View>
+
+      <View style={{ height: '50%', width: '100%' }}>
+        <Keyboard userAnswer={userAnswer} onInput={handleUserInput} />
+      </View>
+
+      {/* POPUP Game Over */}
+      <Modal visible={gameOver} transparent animationType="fade">
+        <View style={styles.modalContainer}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>
+              {loseReason === 'time' ? 'Ups, se acabó el tiempo' : 'Ya no te quedan intentos'}
+            </Text>
+            <Text style={[styles.modalTitle, { marginTop: 10 }]}>
+              Puntaje final: {score}
+            </Text>
+            <TouchableOpacity style={styles.modalButton} onPress={restartGame}>
+              <Text style={styles.modalButtonText}>Volver a intentarlo</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.modalButton, styles.modalButtonSecondary]}
+              onPress={() => navigation.navigate('Menu')}
+            >
+              <Text style={styles.modalButtonText}>Volver al menú</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+    </View>
+  );
+}

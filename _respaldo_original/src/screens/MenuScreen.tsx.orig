@@ -1,0 +1,217 @@
+import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import { StackNavigationProp } from '@react-navigation/stack';
+import { RootStackParamList } from '../types';
+import styles from '../styles/styles';
+
+type MenuScreenNavigationProp = StackNavigationProp<RootStackParamList, 'Menu'>;
+
+type Props = {
+  navigation: MenuScreenNavigationProp;
+};
+
+const ramas = [
+  { key: 'Aritmética', label: 'Aritmética' },
+  { key: 'Álgebra', label: 'Álgebra' },
+  { key: 'Geometría', label: 'Geometría' },
+  { key: 'Trigonometría', label: 'Trigonometría' },
+  { key: 'Cálculo', label: 'Cálculo' },
+];
+
+export default function MenuScreen({ navigation }: Props) {
+  const [seleccionadas, setSeleccionadas] = useState<string[]>([]);
+
+  const toggleRama = (rama: string) => {
+    if (seleccionadas.includes(rama)) {
+      setSeleccionadas(seleccionadas.filter((r) => r !== rama));
+    } else {
+      setSeleccionadas([...seleccionadas, rama]);
+    }
+  };
+
+  const toggleTodas = () => {
+    if (seleccionadas.length === ramas.length) {
+      // Si todas están seleccionadas, deseleccionar todas
+      setSeleccionadas([]);
+    } else {
+      // Si no, seleccionar todas
+      const todasLasRamas = ramas.map(rama => rama.key);
+      setSeleccionadas(todasLasRamas);
+    }
+  };
+
+  const empezarJuego = () => {
+    if (seleccionadas.length === 0) return;
+    navigation.navigate('Difficulty', { ramas: seleccionadas });
+  };
+
+  const todasSeleccionadas = seleccionadas.length === ramas.length;
+
+  return (
+    <View style={styles.container}>
+      <View style={[styles.fondo, { zIndex: -1 }]} />
+      <ScrollView 
+        contentContainerStyle={{ 
+          alignItems: "center", 
+          paddingVertical: 20,
+          paddingHorizontal: 16 
+        }}
+      >
+        <View style={styles.contentContainer}>
+          <Text style={styles.title}>Elige una o varias ramas</Text>
+          
+          {/* Lista de ramas */}
+          {ramas.map((rama) => {
+            const selected = seleccionadas.includes(rama.key);
+            
+            return (
+              <TouchableOpacity
+                key={rama.key}
+                style={[
+                  styles.ramaButton,
+                  selected && { 
+                    backgroundColor: '#F0F7FF',
+                    borderWidth: 2,
+                    borderColor: '#4BAD75',
+                  },
+                ]}
+                onPress={() => toggleRama(rama.key)}
+                activeOpacity={0.7}
+              >
+                <Text style={[
+                  styles.buttonText, 
+                  { 
+                    color: "#191265", 
+                    flex: 1,
+                    fontSize: 16,
+                    fontWeight: selected ? '600' : '400'
+                  }
+                ]}>
+                  {rama.label}
+                </Text>
+                
+                {/* Checkbox circular */}
+                <View style={{
+                  width: 24,
+                  height: 24,
+                  borderRadius: 12,
+                  borderWidth: 2,
+                  borderColor: selected ? '#4BAD75' : '#D1D1D6',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}>
+                  {selected && (
+                    <View style={{
+                      width: 14,
+                      height: 14,
+                      borderRadius: 7,
+                      backgroundColor: '#4BAD75',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}>
+                      <Text style={{
+                        color: 'white',
+                        fontSize: 12,
+                        fontWeight: 'bold',
+                      }}>
+                        ✓
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              </TouchableOpacity>
+            );
+          })}
+          
+          {/* Botón para seleccionar todas */}
+          <TouchableOpacity
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: '#F0F0F0',
+              paddingVertical: 12,
+              paddingHorizontal: 20,
+              borderRadius: 12,
+              marginTop: 20,
+              borderWidth: 1,
+              borderColor: '#E0E0E0',
+            }}
+            onPress={toggleTodas}
+            activeOpacity={0.7}
+          >
+            <Text style={{
+              color: '#666',
+              fontSize: 14,
+              fontWeight: '500',
+              marginRight: 8,
+            }}>
+              {todasSeleccionadas ? 'Deseleccionar todas' : 'Seleccionar todas'}
+            </Text>
+            <View style={{
+              width: 20,
+              height: 20,
+              borderRadius: 4,
+              borderWidth: 2,
+              borderColor: todasSeleccionadas ? '#4BAD75' : '#999',
+              backgroundColor: todasSeleccionadas ? '#4BAD75' : 'transparent',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}>
+              {todasSeleccionadas && (
+                <Text style={{
+                  color: 'white',
+                  fontSize: 10,
+                  fontWeight: 'bold',
+                }}>
+                  ✓
+                </Text>
+              )}
+            </View>
+          </TouchableOpacity>
+          
+          {/* Botón de jugar */}
+          <TouchableOpacity
+            style={[
+              styles.button,
+              {
+                backgroundColor: seleccionadas.length === 0 ? "#D1D1D6" : "#4BAD75", 
+                marginTop: 30,
+                paddingVertical: 16,
+              },
+            ]}
+            onPress={empezarJuego}
+            disabled={seleccionadas.length === 0}
+            activeOpacity={0.8}
+          >
+            <Text style={{
+              color: seleccionadas.length === 0 ? "#888" : "#FFFFFF",
+              fontSize: 18,
+              fontWeight: '600',
+            }}>
+              {seleccionadas.length > 1 ? "Jugar en Modo Mixto" : "▶ Jugar"}
+            </Text>
+          </TouchableOpacity>
+
+          {/* Contador de seleccionadas */}
+          <View style={{
+            marginTop: 20,
+            paddingHorizontal: 16,
+            paddingVertical: 10,
+            backgroundColor: '#F8F9FF',
+            borderRadius: 20,
+            alignSelf: 'center',
+          }}>
+            <Text style={{ 
+              color: '#666', 
+              fontSize: 14,
+              fontWeight: '500'
+            }}>
+              {seleccionadas.length} de {ramas.length} seleccionadas
+            </Text>
+          </View>
+        </View>
+      </ScrollView>
+    </View>
+  );
+}

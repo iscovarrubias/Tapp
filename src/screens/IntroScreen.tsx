@@ -13,7 +13,8 @@ import Video from 'react-native-video';
 import type { StackScreenProps } from '@react-navigation/stack';
 import type { RootStackParamList } from '../types';
 import { tr } from '../i18n';
-import { cardRadius } from '../components/Card';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { cardMetrics } from '../components/Card';
 import { useAppTheme } from '../stats/StatsContext';
 import { colors, fonts, scale } from '../styles/theme';
 
@@ -32,7 +33,8 @@ const useNative = Platform.OS !== 'web';
 export default function IntroScreen({ navigation }: Props) {
   const done = useRef(false);
   const theme = useAppTheme();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
 
   // replace: así el botón "atrás" desde Inicio no vuelve a mostrar la intro
   const finish = useCallback(() => {
@@ -103,7 +105,9 @@ export default function IntroScreen({ navigation }: Props) {
     );
   }
 
-  const cardWidth = Math.min(width * 0.82, scale(440));
+  // La tarjeta de la intro es igual a la del Inicio en cualquier pantalla.
+  const { cardWidth, cardHeight, radius } = cardMetrics(width, height, insets);
+  const logoWidth = Math.min(cardWidth * 0.72, scale(300));
 
   return (
     <Pressable
@@ -117,14 +121,15 @@ export default function IntroScreen({ navigation }: Props) {
           styles.card,
           {
             width: cardWidth,
-            borderRadius: cardRadius(cardWidth),
+            height: cardHeight,
+            borderRadius: radius,
             backgroundColor: theme.card,
             opacity: Animated.multiply(card, fade),
             transform: [
               {
                 scale: card.interpolate({
                   inputRange: [0, 1],
-                  outputRange: [0.6, 1],
+                  outputRange: [0.85, 1],
                 }),
               },
             ],
@@ -146,7 +151,7 @@ export default function IntroScreen({ navigation }: Props) {
         >
           <Image
             source={require('../../assets/LOGO.png')}
-            style={[styles.logo, { width: cardWidth * 0.8 }]}
+            style={[styles.logo, { width: logoWidth }]}
             resizeMode="contain"
             accessibilityLabel={tr('Logo de la app')}
           />
@@ -170,7 +175,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   card: {
-    aspectRatio: 0.62,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: scale(20),

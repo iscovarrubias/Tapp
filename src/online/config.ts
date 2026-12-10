@@ -7,6 +7,6 @@
  * - Cuando publiques el servidor (Render), pon su dirección en PROD_SERVER_URL.
  */
 const DEV_SERVER_URL = 'http://10.0.2.2:3000';
-const PROD_SERVER_URL = 'https://tu-servidor.onrender.com';
+const PROD_SERVER_URL = 'https://pirfect.onrender.com';
 
 export const SERVER_URL = __DEV__ ? DEV_SERVER_URL : PROD_SERVER_URL;

@@ -1,6 +1,7 @@
 import React, {
   useCallback,
   useEffect,
+  useMemo,
   useReducer,
   useRef,
   useState,
@@ -385,6 +386,10 @@ export default function GameScreen({ navigation, route }: Props) {
         ),
       )
     : Math.round(Math.min(Math.max(height * 0.36, 240), 400));
+  const keyboardStyle = useMemo(
+    () => (wide ? { width: keyboardWidth } : undefined),
+    [wide, keyboardWidth],
+  );
 
   return (
     <Screen>
@@ -599,7 +604,7 @@ export default function GameScreen({ navigation, route }: Props) {
           onKey={handleKey}
           disabled={!playing}
           height={keyboardHeight}
-          style={wide && { width: keyboardWidth }}
+          style={keyboardStyle}
         />
       </View>
 

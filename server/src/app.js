@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import compression from 'compression';
 import express from 'express';
 import { Server } from 'socket.io';
 import {
@@ -77,7 +78,25 @@ export function createApp({ db, secret, allowGuests = true }) {
     '../public',
   );
   if (existsSync(resolve(publicDir, 'index.html'))) {
-    app.use(express.static(publicDir, { maxAge: '1h' }));
+    // Comprime las respuestas (el app.js pasa de ~780 KB a ~240 KB)
+    app.use(compression());
+    app.use(
+      express.static(publicDir, {
+        setHeaders(res, path) {
+          if (/-[A-Z0-9]{8}\.(js|png)$/.test(path)) {
+            // Archivos con huella: si cambian, cambia el nombre
+            res.setHeader(
+              'Cache-Control',
+              'public, max-age=31536000, immutable',
+            );
+          } else if (path.endsWith('.html')) {
+            res.setHeader('Cache-Control', 'no-cache');
+          } else {
+            res.setHeader('Cache-Control', 'public, max-age=604800');
+          }
+        },
+      }),
+    );
   } else {
     app.get('/', estado);
   }

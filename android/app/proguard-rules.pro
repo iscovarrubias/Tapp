@@ -8,3 +8,8 @@
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
 # Add any project specific keep options here:
+
+# Sonidos e intro (react-native-video usa androidx.media3)
+-keep class com.brentvatne.** { *; }
+-keep class androidx.media3.** { *; }
+-dontwarn androidx.media3.**

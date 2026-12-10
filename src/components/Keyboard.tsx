@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import {
   Pressable,
   StyleProp,
@@ -30,13 +30,7 @@ const ACCESSIBILITY_LABELS: Record<string, string> = {
 };
 
 /** Teclado numérico propio del juego (blanco sobre azul, borrar en vino). */
-export default function Keyboard({
-  mode,
-  onKey,
-  disabled = false,
-  height,
-  style,
-}: Props) {
+function Keyboard({ mode, onKey, disabled = false, height, style }: Props) {
   const rows = KEY_ROWS[mode];
 
   return (
@@ -119,3 +113,7 @@ const styles = StyleSheet.create({
     fontSize: scale(24),
   },
 });
+
+// El reloj del juego redibuja la pantalla cada segundo: el teclado solo se
+// redibuja si cambian sus props.
+export default memo(Keyboard);

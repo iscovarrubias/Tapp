@@ -4,6 +4,10 @@
     <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
         <!-- Customize your theme here. -->
         <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
+        <!-- Fondo azul mientras carga: evita el destello blanco al abrir -->
+        <item name="android:windowBackground">@color/pirfect_fondo</item>
+        <item name="android:statusBarColor">@color/pirfect_fondo</item>
+        <item name="android:navigationBarColor">@color/pirfect_fondo</item>
     </style>
 
 </resources>

@@ -4,3 +4,5 @@ data/
 
 # Versión web compilada (npm run web:build)
 public/
+.neon
+.env.local
